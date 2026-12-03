@@ -125,12 +125,27 @@ if isinstance(sop, dict):
             fail("AC3: health_gate.early_actions 少于 2 条")
     print("health_gate=%s threshold=%s" % (str(hg_ok).lower(), threshold_val))
 
+# ---------- AC4：每个节点 output_sample 含「来源」二字 ----------
+sample_ok = 0
+sample_total = 0
+if isinstance(sop, dict):
+    snodes = sop.get("nodes", [])
+    sample_total = len(snodes)
+    for n in snodes:
+        o = n.get("output_sample", "")
+        if isinstance(o, str) and "来源" in o:
+            sample_ok += 1
+        else:
+            fail("AC4: 节点 %s output_sample 缺「来源」" % (n.get("offset_days"),))
+    print("output_samples_sourced=%d/%d" % (sample_ok, sample_total))
+
 # ---------- 汇总 ----------
+sample_all_ok = (sample_total == 4 and sample_ok == 4)
 passed = (nodes_ok and roles_ok and outputs_ok and metrics_ok == 4
-          and sourced_ok == 4 and hg_ok and not errors)
-print("checks: ac1=%s ac2=%s ac3=%s errors=%d" % (
+          and sourced_ok == 4 and hg_ok and sample_all_ok and not errors)
+print("checks: ac1=%s ac2=%s ac3=%s ac4=%s errors=%d" % (
     str(nodes_ok and roles_ok and outputs_ok).lower(),
     str(metrics_ok == 4 and sourced_ok == 4).lower(),
-    str(hg_ok).lower(), len(errors)))
+    str(hg_ok).lower(), str(sample_all_ok).lower(), len(errors)))
 print("RESULT:", "PASS" if passed else "FAIL")
 sys.exit(0 if passed else 1)

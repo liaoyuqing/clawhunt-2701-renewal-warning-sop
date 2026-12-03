@@ -1,0 +1,13 @@
+# cmd: python tools/check_idempotent.py
+# cwd: C:\tmp\v2701
+# exit_code: 0
+sha256_before= 8caa54b4305e
+run1_exit= 0
+run1_out= no_change: C:\tmp\v2701\sop\renewal-warning.json | nodes [90, 60, 30, 15]
+sha256_after1= 8caa54b4305e
+run2_exit= 0
+run2_out= no_change: C:\tmp\v2701\sop\renewal-warning.json | nodes [90, 60, 30, 15]
+sha256_after2= 8caa54b4305e
+tmp_leftover= False
+idempotent= true
+RESULT: PASS

@@ -14,6 +14,7 @@ CASES = [
     ("build_sop", ["tools/build_sop.py"]),
     ("check_sop", ["tools/check_sop.py"]),
     ("negative_check", ["tools/negative_check.py"]),
+    ("idempotent", ["tools/check_idempotent.py"]),
     ("gen_pdf", ["tools/gen_pdf.py"]),
 ]
 

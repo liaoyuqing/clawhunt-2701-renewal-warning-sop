@@ -89,7 +89,7 @@ sop = {
                 {"name": "《续约沟通记录》", "desc": "含沟通时间、决策人、续约意愿评级（高/中/低）、主要顾虑、竞品情况"},
                 {"name": "续约意向初判", "desc": "高/中/低三档之一，作为 30 天是否进入报价的前置判断（填写示例见 output_sample）"},
             ],
-            "output_sample": "续约沟通记录：2026-10-08 与会员 A 决策人面谈；续约意愿=中；顾虑=商机转化慢、希望增加行业专场活动；竞品=某本地场地。意向初判=中（建议 30 天节点进入报价并附行业专场权益）。",
+            "output_sample": "续约沟通记录：2026-10-08 与会员 A 决策人面谈；续约意愿=中；顾虑=商机转化慢、希望增加行业专场活动；竞品=某本地场地。意向初判=中（建议 30 天节点进入报价并附行业专场权益）。数据来源：member_followup（会员跟进记录表），决策人信息来自 member_contact（会员联系人表）。",
             "system_reminder": "到期前 60 天 09:00 生成工作台待办「续约预警-60天-续约沟通」；站内信 + 短信通知会员经理；T+5 日未完成每日提醒。",
             "escalation": {"trigger": "会员明确表示不再续约或超过 T+7 日未完成沟通", "escalate_to": "运营主管", "note": "不再续约的会员转入流失挽回流程"},
         },
@@ -111,7 +111,7 @@ sop = {
                 {"name": "《续约意向确认单》", "desc": "含最终意向（确认续约/待定/放弃）、确认时间、确认人"},
                 {"name": "《续约报价单》", "desc": "含档位、周期、服务内容、金额（分）、付款方式、报价有效期（填写示例见 output_sample）"},
             ],
-            "output_sample": "续约报价单：档位=标准会员；周期=2026-12-01 至 2027-11-30；服务=基础资源对接 + 每月 2 场行业活动；金额=1800000 分（=18000.00 元）；付款=年付；有效期=15 天。意向确认单：确认续约，2026-11-08 由会员 A 采购负责人确认。",
+            "output_sample": "续约报价单：档位=标准会员；周期=2026-12-01 至 2027-11-30；服务=基础资源对接 + 每月 2 场行业活动；金额=1800000 分（=18000.00 元）；付款=年付；有效期=15 天。意向确认单：确认续约，2026-11-08 由会员 A 采购负责人确认。数据来源：membership（会籍表）与 price_tier（价目档位表），金额以分为单位。",
             "system_reminder": "到期前 30 天 09:00 生成工作台待办「续约预警-30天-确认意向并报价」，同时通知会员经理与续约顾问；报价单生成后触发「15 天未确认」倒计时。",
             "escalation": {"trigger": "会员对报价有重大异议或要求突破价格下限", "escalate_to": "运营主管", "note": "价格审批走运营主管，不得自行让价"},
         },
@@ -132,7 +132,7 @@ sop = {
                 {"name": "《续约升级单》", "desc": "含升级原因、会员顾虑、已做动作、建议处置方案"},
                 {"name": "运营主管接手处理记录", "desc": "含介入时间、最终处置结论（签约/延期/放弃）、后续跟进人"},
             ],
-            "output_sample": "续约升级单：会员 A 报价后 15 天未确认，顾虑=预算收紧；已做动作=报价 + 2 次跟进；建议=给 3 个月分期或赠送 1 场行业专场。运营主管处置：提供分期方案，会员确认续约，跟进人=会员经理。",
+            "output_sample": "续约升级单：会员 A 报价后 15 天未确认，顾虑=预算收紧；已做动作=报价 + 2 次跟进；建议=给 3 个月分期或赠送 1 场行业专场。运营主管处置：提供分期方案，会员确认续约，跟进人=会员经理。数据来源：renewal_escalation（续约升级单表），会员与报价信息取自 membership 与 renewal_quote。",
             "system_reminder": "到期前 15 天 09:00，系统判定 renewal_intent != confirmed 时生成升级待办，站内信 + 短信同时通知会员经理与运营主管；运营主管 T+2 工作日未接手则升级提醒。",
             "escalation": {
                 "trigger": "15 天节点续约意向仍未确认（renewal_intent != confirmed）",
@@ -151,9 +151,24 @@ sop = {
     },
 }
 
-os.makedirs(os.path.dirname(OUT), exist_ok=True)
-with open(OUT, "w", encoding="utf-8") as f:
-    json.dump(sop, f, ensure_ascii=False, indent=2)
-    f.write("\n")
-print("wrote", OUT)
-print("nodes", [n["offset_days"] for n in sop["nodes"]])
+def main():
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    text = json.dumps(sop, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    data = text.encode("utf-8")
+    # 幂等 + 非破坏：内容字节相同则不动文件
+    if os.path.exists(OUT):
+        with open(OUT, "rb") as f:
+            if f.read() == data:
+                print("no_change:", OUT)
+                print("nodes", [n["offset_days"] for n in sop["nodes"]])
+                return
+    # 原子替换：先写 .tmp 再 os.replace，避免半截文件
+    tmp = OUT + ".tmp"
+    with open(tmp, "wb") as f:
+        f.write(data)
+    os.replace(tmp, OUT)
+    print("wrote", OUT)
+    print("nodes", [n["offset_days"] for n in sop["nodes"]])
+
+if __name__ == "__main__":
+    main()

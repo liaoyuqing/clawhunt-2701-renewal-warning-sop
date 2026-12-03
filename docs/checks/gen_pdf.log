@@ -1,8 +1,6 @@
-# command: python tools/gen_pdf.py
+# cmd: python tools/gen_pdf.py
 # cwd: C:\tmp\v2701
-# python: 3.11.9
------ stdout -----
-wrote C:\tmp\v2701\docs\renewal-warning.pdf 13332 bytes
------ meta -----
-exit_code=0
-last_line=wrote C:\tmp\v2701\docs\renewal-warning.pdf 13332 bytes
+# exit_code: 0
+wrote C:\tmp\v2701\docs\renewal-warning.pdf 13756 bytes
+
+# elapsed_ms: 254

@@ -1,0 +1,7 @@
+# cmd: python tools/build_sop.py
+# cwd: C:\tmp\v2701
+# exit_code: 0
+no_change: C:\tmp\v2701\sop\renewal-warning.json
+nodes [90, 60, 30, 15]
+
+# elapsed_ms: 92

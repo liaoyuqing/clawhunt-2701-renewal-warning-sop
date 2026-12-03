@@ -1,13 +1,14 @@
-# command: python tools/negative_check.py
+# cmd: python tools/negative_check.py
 # cwd: C:\tmp\v2701
-# python: 3.11.9
------ stdout -----
+# exit_code: 0
+repo_sha_before json=8caa54b4305e tpl=34f8dc3d8417
 [OK] 删除 90 天节点 -> exit=1 last='RESULT: FAIL' (变红符合预期)
 [OK] 抹掉商机数来源标注 -> exit=1 last='RESULT: FAIL' (变红符合预期)
 [OK] 删除 health_gate -> exit=1 last='RESULT: FAIL' (变红符合预期)
+[OK] 删 30 天 output_sample 来源 -> exit=1 last='RESULT: FAIL' (变红符合预期)
 [OK] 原始文件不改 -> exit=0 last='RESULT: PASS' (全绿符合预期)
-negative cases: 4/4 expected
+repo_files_untouched=true
+negative cases: 5/5 expected
 RESULT: PASS
------ meta -----
-exit_code=0
-last_line=RESULT: PASS
+
+# elapsed_ms: 524

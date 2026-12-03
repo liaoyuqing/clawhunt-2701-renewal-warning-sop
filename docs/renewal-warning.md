@@ -125,4 +125,4 @@
 
 ## 8. 机检与复现
 
-`tools/build_sop.py` 生成 JSON；`tools/check_sop.py` 把三条 AC 变成断言（末行 `RESULT: PASS/FAIL`）；`tools/negative_check.py` 做反向对照（删节点/抹来源/删 health_gate 必须变红，还原后全绿）。真实运行日志见 `docs/checks/`。
+`tools/build_sop.py` 生成 JSON（**幂等 + 原子写**：内容字节相同则不动文件、打印 `no_change`；否则写 `.tmp` 后 `os.replace` 原子替换，不留半截文件）；`tools/check_sop.py` 把 AC1/AC2/AC3/AC4 变成断言（末行 `RESULT: PASS/FAIL`）；`tools/negative_check.py` 做反向对照（删节点/抹来源/删 health_gate/删 output_sample 来源必须变红，还原后全绿），并在结尾对 `sop/renewal-warning.json` 与 `templates/value-review.md` 做 sha256 前后比对、打印 `repo_files_untouched=true`，证明只改临时副本、不碰仓库文件；`tools/check_idempotent.py` 连跑 build 两次断言第二次 `no_change` 且 sha256 不变。真实运行日志见 `docs/checks/`。
