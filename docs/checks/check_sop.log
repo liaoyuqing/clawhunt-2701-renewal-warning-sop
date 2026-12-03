@@ -1,0 +1,15 @@
+# command: python tools/check_sop.py
+# cwd: C:\tmp\v2701
+# python: 3.11.9
+----- stdout -----
+json_load=ok
+template_load=ok
+nodes=4 offsets=[90, 60, 30, 15]
+nodes=4 roles_ok=true outputs_ok=true
+metrics=4 sourced=4
+health_gate=true threshold=60
+checks: ac1=true ac2=true ac3=true errors=0
+RESULT: PASS
+----- meta -----
+exit_code=0
+last_line=RESULT: PASS
